@@ -1,6 +1,6 @@
 import { Bell, ChevronRight, Plus } from 'lucide-react';
 import { useStore, derivedStatus, dday, fmtDot, suitcaseOf, snapshotsOf } from '../store';
-import { useNav, Tag, HScroll } from '../ui';
+import { useNav, Tag, HScroll, LoopVideo } from '../ui';
 import { IMG, closedCase, themeIcon } from '../assets';
 import { THEMES } from '../data';
 import { loadSample } from '../sample';
@@ -50,8 +50,9 @@ export function Home() {
   return (
     <div className="scroll" style={{ paddingBottom: 130 }}>
       <section className="hero">
-        <img className="hero-img" src={IMG.heroCat} alt="" />
-        <div className="hero-grad" />
+        <div className="hero-media">
+          <LoopVideo className="hero-img" src={IMG.heroVideo} poster={IMG.heroPoster} />
+        </div>
         <button className="bell" aria-label={unread ? `알림, 읽지 않은 알림 ${unread}개` : '알림'} onClick={() => nav.push({ name: 'alerts' })}>
           <Bell size={26} strokeWidth={1.7} />
           {unread > 0 && <span className="badge">{unread > 9 ? '9+' : unread}</span>}

@@ -194,6 +194,30 @@ export function ChipRow({ children, activeKey }: { children: React.ReactNode; ac
   );
 }
 
+/**
+ * 소리 없이 자동으로 반복 재생되는 영상
+ * - 모바일(iOS·안드로이드 웹뷰)에서도 자동 재생되도록 muted·playsInline을 직접 지정
+ * - 화면이 다시 보이거나 앱으로 돌아오면 이어서 재생
+ * - 영상을 못 불러오면 첫 장면(poster)이 그대로 보임
+ */
+export function LoopVideo({ src, poster, className }: { src: string; poster?: string; className?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    const play = () => { if (v.paused) v.play().catch(() => {}); };
+    play();
+    const onVis = () => document.visibilityState === 'visible' && play();
+    document.addEventListener('visibilitychange', onVis);
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && play());
+    io.observe(v);
+    return () => { document.removeEventListener('visibilitychange', onVis); io.disconnect(); };
+  }, [src]);
+  return <video ref={ref} className={className} src={src} poster={poster} autoPlay muted loop playsInline preload="auto" aria-hidden="true" disablePictureInPicture />;
+}
+
 // ---------------- 입력 ----------------
 export function TextInput({ value, onChange, placeholder, icon = true, maxLength, err, inputMode, autoFocus, onEnter }: { value: string; onChange: (v: string) => void; placeholder?: string; icon?: boolean; maxLength?: number; err?: boolean; inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode']; autoFocus?: boolean; onEnter?: () => void }) {
   return (

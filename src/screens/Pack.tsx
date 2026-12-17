@@ -384,9 +384,9 @@ function PackInner({ tripId, day: initialDay }: { tripId: string; day?: number }
           })}
         </ChipRow>
         <div className="pad" style={{ marginTop: 12 }}>
-          <div className="box pool">
+          <div className={`box pool ${poolShown.length === 0 ? 'is-empty' : ''}`}>
             {poolShown.length === 0 ? (
-              <p className="t-cap c-g4" style={{ textAlign: 'center', margin: '28px 0', lineHeight: 1.6 }}>{trip.itemIds.length ? (pool.length ? '이 분류의 물건은 모두 담았어요.' : '등록한 물건을 모두 담았어요!') : <>등록한 물건이 없어요. 사진을 촬영하거나<br />아래 추천 목록에서 선택해보세요.</>}</p>
+              <p className="t-cap c-g4 pool-empty">{trip.itemIds.length ? (pool.length ? '이 분류의 물건은 모두 담았어요.' : '등록한 물건을 모두 담았어요!') : <>등록한 물건이 없어요. 사진을 촬영하거나<br />아래 추천 목록에서 선택해보세요.</>}</p>
             ) : (
               poolShown.map((it) => (
                 <button key={it.id} className="pitem" disabled={emptyDay || !sc} onPointerDown={(e) => !emptyDay && sc && startNew(e, it.id)} aria-label={`${it.name} 캐리어에 담기`}>

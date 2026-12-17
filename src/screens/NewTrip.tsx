@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plane, TrainFront, Bus, Car, Ship, MoreHorizontal, PenLine } from 'lucide-react';
 import { useStore, fmtISO, fmtDot, tripDays, todayStr, uid, tripById, WD, parseISO } from '../store';
-import { useNav, Nav, Stepper, Btn, Dropdown, TextInput, Dialog, type Opt } from '../ui';
+import { useNav, Nav, Stepper, Btn, Dropdown, TextInput, Dialog, type Opt, LoopVideo, Toggle } from '../ui';
 import { CATALOG, CITIES, THEMES, TRANSPORTS, recommend, transportLabel, themeLabel } from '../data';
 import { IMG, themeIcon } from '../assets';
 import type { Theme, Transport, Trip } from '../types';
@@ -52,6 +52,7 @@ export function Calendar({ start, end, onPick }: { start?: string; end?: string;
 }
 
 interface Draft {
+  reminder: boolean;
   transport?: Transport;
   origin: string;
   destination: string;
@@ -69,7 +70,7 @@ export function NewTrip({ copyFrom }: { copyFrom?: string }) {
   const [step, setStep] = useState(0);
   const [askClose, setAskClose] = useState(false);
   const [tried, setTried] = useState(false);
-  const [d, setD] = useState<Draft>({ transport: src?.transport, origin: src?.origin ?? '서울', destination: '', themes: src?.themes ?? [], name: '', nameTouched: false });
+  const [d, setD] = useState<Draft>({ transport: src?.transport, origin: src?.origin ?? '서울', destination: '', themes: src?.themes ?? [], name: '', nameTouched: false, reminder: true });
   const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
   useEffect(() => {
     if (!d.nameTouched) set({ name: d.destination ? `${d.destination} 여행` : '' });
@@ -95,7 +96,7 @@ export function NewTrip({ copyFrom }: { copyFrom?: string }) {
       const keys = new Set(copies.map((c) => c.catalogKey));
       checklist = checklist.map((c) => ({ ...c, checked: keys.has(c.key) }));
     }
-    const trip: Trip = { id, name: d.name.trim(), origin: d.origin.trim(), destination: d.destination.trim(), startDate: d.start!, endDate: d.end!, transport: d.transport!, themes: d.themes, status: 'planned', reminder: true, itemIds, checklist, photos: {}, createdAt: Date.now() };
+    const trip: Trip = { id, name: d.name.trim(), origin: d.origin.trim(), destination: d.destination.trim(), startDate: d.start!, endDate: d.end!, transport: d.transport!, themes: d.themes, status: 'planned', reminder: d.reminder, itemIds, checklist, photos: {}, createdAt: Date.now() };
     update((db0) => ({ ...db0, items, trips: [...db0.trips, trip] }));
     nav.replace({ name: 'loading', tripId: id });
   };
@@ -183,6 +184,17 @@ export function NewTrip({ copyFrom }: { copyFrom?: string }) {
                 </button>
               </div>
             ))}
+            <div className="nt-row nt-noti">
+              <span className="t-cap c-g4">알림 설정</span>
+              <span className="col" style={{ alignItems: 'center', gap: 2 }}>
+                <b className="t-h6">{d.reminder ? '알림 받기' : '알림 끔'}</b>
+                <small className="t-cap c-g4" style={{ textAlign: 'center', wordBreak: 'keep-all' }}>출발 하루 전 · 마지막 날 짐 확인</small>
+              </span>
+              <Toggle on={d.reminder} label="이 여행 알림 받기" onChange={(v) => set({ reminder: v })} />
+            </div>
+            {d.reminder && !db.user.settings.notifications && (
+              <p className="t-cap c-g4" style={{ margin: '0 0 10px', textAlign: 'center', wordBreak: 'keep-all' }}>전체 알림이 꺼져 있어 지금은 알림이 오지 않아요. 설정에서 켤 수 있어요.</p>
+            )}
           </div>
         )}
         {src && step === 0 && <p className="hint" style={{ marginTop: 14 }}>‘{src.name}’의 물건 {src.itemIds.length}개와 체크리스트를 새 여행으로 복사해요.</p>}
@@ -221,7 +233,7 @@ export function Loading({ tripId }: { tripId: string }) {
   }, []);
   return (
     <div className="loading">
-      <img className="loading-bg" src={IMG.loadingBg} alt="" />
+      <LoopVideo className="loading-bg" src={IMG.loadingVideo} poster={IMG.loadingPoster} />
       <div className="loading-c" role="status">
         <img className="loading-sp" src={IMG.spinner} alt="" width={72} height={72} />
         <p className="t-h3b" style={{ margin: '22px 0 6px' }}>잠시만 기다려주세요.</p>

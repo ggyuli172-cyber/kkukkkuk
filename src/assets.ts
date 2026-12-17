@@ -10,8 +10,12 @@ import spinner from './assets/img/spinner.png';
 import catSleep from './assets/img/cat-sleep.png';
 import stampBlack from './assets/img/stamp-black.png';
 import stampLime from './assets/img/stamp-lime.png';
+import heroVideo from './assets/video/hero-cat.mp4';
+import heroPoster from './assets/video/hero-cat-poster.jpg';
+import loadingVideo from './assets/video/loading-cat.mp4';
+import loadingPoster from './assets/video/loading-cat-poster.jpg';
 
-export const IMG = { heroCat, caseOpen, caseOpenShell, loadingBg, spinner, catSleep, stampBlack, stampLime };
+export const IMG = { heroCat, caseOpen, caseOpenShell, loadingBg, spinner, catSleep, stampBlack, stampLime, heroVideo, heroPoster, loadingVideo, loadingPoster };
 
 export const closedCase = (type: SuitcaseType, color: CaseColor) => caseImgs[`./assets/case/${type === 'front' ? 'front' : 'clam'}-${color}.png`];
 export const openCase = (type: SuitcaseType) => (type === 'front' ? caseOpenShell : caseOpen);

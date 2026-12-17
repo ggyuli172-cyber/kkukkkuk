@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { useStore, tripById } from '../store';
+import { useStore, tripById, derivedStatus } from '../store';
 import { useNav, Nav, Btn, Toggle, TextInput, Dialog, Dropdown, Tag } from '../ui';
 import { IMG } from '../assets';
 import { clearSample } from '../sample';
@@ -108,6 +108,17 @@ export function Settings() {
               <div style={{ width: 130 }}>
                 <Dropdown value={String(s.notifyHour)} placeholder="시간" options={[7, 8, 9, 10, 12, 18, 20, 21].map((h) => ({ value: String(h), label: `${h < 12 ? '오전' : '오후'} ${h > 12 ? h - 12 : h}시` }))} onChange={(v) => setS({ notifyHour: Number(v) })} />
               </div>
+            </div>
+          )}
+          {s.notifications && db.trips.some((t) => derivedStatus(t) !== 'done') && (
+            <div className="col" style={{ gap: 10, borderTop: '1px solid var(--g1)', paddingTop: 12 }}>
+              <span className="t-cap c-g4">여행별 알림</span>
+              {db.trips.filter((t) => derivedStatus(t) !== 'done').map((t) => (
+                <div key={t.id} className="row between" style={{ gap: 10 }}>
+                  <span className="t-h6r ell" style={{ minWidth: 0 }}>{t.name}</span>
+                  <Toggle label={`${t.name} 알림 받기`} on={t.reminder} onChange={(v) => update((d) => ({ ...d, trips: d.trips.map((x) => (x.id === t.id ? { ...x, reminder: v } : x)) }))} />
+                </div>
+              ))}
             </div>
           )}
           <p className="t-cap c-g4" style={{ margin: 0 }}>{isNative() ? '휴대폰 알림으로도 받아요. 처음 한 번 알림 권한을 허용해 주세요.' : '이 환경에서는 앱 안의 알림 목록으로만 알려 드려요. 휴대폰 알림은 Android 앱에서 받을 수 있어요.'}</p>

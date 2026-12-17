@@ -16,12 +16,13 @@
 @keyframes kkuk { 0% { transform: scale(1.6, 0.4); opacity: 0; } 40% { transform: scale(0.85, 1.15); opacity: 1; } 60% { transform: scale(1.1, 0.9); } 100% { transform: scale(1); opacity: 1; } }
 
 /* 홈 */
-.hero { position: relative; height: calc(350px + env(safe-area-inset-top)); background: var(--lime4); overflow: hidden; padding-top: env(safe-area-inset-top); }
-.hero-img { position: absolute; left: -4.4%; top: calc(103px + env(safe-area-inset-top)); width: 113.3%; height: 230px; object-fit: cover; }
-.hero-grad { position: absolute; left: 0; right: 0; top: env(safe-area-inset-top); height: 399px; background: linear-gradient(180deg, #ffffff00 0%, #ffffff00 21%, #e5ff3a33 79%); pointer-events: none; }
+.hero { position: relative; background: var(--lime4); overflow: hidden; padding: calc(103px + env(safe-area-inset-top)) 0 34px; }
+/* 원본 영상(1280×720)을 자르지 않고 화면 폭에 맞춰 16:9 그대로 */
+.hero-media { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.hero-img { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .bell { position: absolute; right: 20px; top: calc(46px + env(safe-area-inset-top)); width: 50px; height: 50px; border-radius: 50%; background: #ffffffcc; box-shadow: 0 2px 4px #0000001f; display: grid; place-items: center; }
 .bell .badge { position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 20px; background: var(--g7); color: var(--lime); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
-.hero-btn { position: absolute; left: 25px; right: 25px; bottom: 35px; }
+.hero-btn { position: absolute; left: 25px; right: 25px; bottom: 58px; }
 .trips { gap: 20px; padding-bottom: 8px; scroll-snap-type: x mandatory; }
 .tripcard { width: 270px; padding: 11px 8px 10px; display: flex; flex-direction: column; gap: 7px; text-align: left; flex: none; }
 .tc-img { position: relative; height: 182px; border-radius: 8px; background: var(--g1); display: grid; place-items: center; overflow: hidden; }
@@ -42,6 +43,7 @@
 .nt-info { margin-top: 20px; padding: 10px 14px 10px 20px; }
 .nt-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) 32px; align-items: center; gap: 6px; min-height: 54px; }
 .nt-row b { text-align: center; }
+.nt-noti { grid-template-columns: 62px minmax(0, 1fr) 46px; border-top: 1px solid var(--g1); padding-top: 4px; }
 .cal { margin-top: 24px; }
 .cal-m { font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; row-gap: 3px; margin-top: 8px; }
@@ -74,7 +76,7 @@
 .sw:active i { transform: scale(0.9); }
 
 /* 패킹 */
-.dtabs { gap: 6px; padding-top: 4px; scroll-snap-type: x proximity; }
+.dtabs { gap: 12px; padding-top: 4px; scroll-snap-type: x proximity; }
 .dtab { position: relative; width: 45px; height: 49px; border-radius: 8px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--g2); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; flex: none; }
 .dtab small { font-size: 11px; color: var(--g5); }
 .dtab b { font-size: 14px; font-weight: 700; }
@@ -119,6 +121,8 @@
 .stat { padding: 14px; display: flex; flex-direction: column; gap: 6px; min-height: 125px; justify-content: center; }
 .stat b { font-size: 22px; font-weight: 700; }
 .pool { display: flex; flex-wrap: wrap; gap: 9px; padding: 16px; min-height: 103px; }
+.pool.is-empty { align-items: center; justify-content: center; }
+.pool-empty { flex: 1 1 100%; margin: 12px 0; text-align: center; line-height: 1.6; }
 .pitem { width: 52px; height: 73px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--g2); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; padding: 0 3px; touch-action: none; user-select: none; }
 .pitem .im { width: 36px; height: 36px; border-radius: 50%; background: var(--g1); display: grid; place-items: center; overflow: hidden; }
 .pitem .im img, .pitem .im svg { width: 30px !important; height: 30px !important; }
