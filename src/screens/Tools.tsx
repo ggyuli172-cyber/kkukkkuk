@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ExternalLink, Search, Plus, Trash2, Info, X, AlertTriangle } from 'lucide-react';
 import { useStore, tripById, suitcaseOf, snapshotsOf, tripDays, parseISO, addItemToTrip, derivedStatus } from '../store';
-import { useNav, Nav, Btn, Chip, ChipRow, CheckRow, NumInput, Tag, kg } from '../ui';
+import { useNav, Nav, Btn, Chip, ChipRow, CheckRow, NumInput, Tag, kg, HScroll } from '../ui';
 import { CATALOG, OFFICIAL_LINKS, REGULATIONS, REG_CATS, REG_CHECKED_AT, THEMES, TRANSPORTS, recommend, themeLabel, transportLabel } from '../data';
 import { themeIcon } from '../assets';
 import { itemFromCatalog } from '../sample';
@@ -216,7 +216,7 @@ export function Recommend({ tripId, theme }: { tripId?: string; theme?: Theme })
     <>
       <Nav title="여행 준비물 추천" />
       <div className="scroll" style={{ paddingTop: 14, paddingBottom: 40 }}>
-        <div className="hscroll" style={{ gap: 13, paddingBottom: 6 }} role="group" aria-label="테마">
+        <HScroll style={{ gap: 13, paddingBottom: 6 }} role="group" label="테마" arrowTop={37}>
           {THEMES.map((t) => {
             const on = themes.includes(t.key);
             return (
@@ -226,7 +226,7 @@ export function Recommend({ tripId, theme }: { tripId?: string; theme?: Theme })
               </button>
             );
           })}
-        </div>
+        </HScroll>
         <div className="pad col" style={{ gap: 14, marginTop: 18 }}>
           {useTrip ? (
             <p className="t-body" style={{ margin: 0, padding: '12px 14px', background: 'var(--g1)', borderRadius: 8 }}>

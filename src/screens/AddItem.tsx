@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Camera, Check, ImagePlus, Loader2, Search, X, Cpu, Sun, Square, Hand } from 'lucide-react';
 import { useStore, tripById, addItemToTrip, uid } from '../store';
-import { useNav, Nav, Btn, Chip, ChipRow, NumInput, TextInput, Dropdown, Note } from '../ui';
+import { useNav, Nav, Btn, Chip, ChipRow, NumInput, TextInput, Dropdown, Note, HScroll } from '../ui';
 import { ItemArt, ShapeArt } from '../illus';
 import { CATALOG, CATEGORIES, catLabel, type CatalogItem } from '../data';
 import { downscale, removeBackground, tryClip } from '../imaging';
@@ -266,13 +266,13 @@ export function AddItem({ tripId, mode }: { tripId: string; mode: 'camera' | 'al
               {!custom && (
                 <div className="field">
                   <span className="lb">{ai.state === 'ok' ? 'AI가 찾은 유사한 물건' : '유사한 물건 후보'} — 누르면 기본 정보를 채워요</span>
-                  <div className="hscroll" style={{ margin: '0 -20px' }}>
+                  <HScroll wrapStyle={{ margin: '0 -20px' }}>
                     {candidates.map((c) => (
                       <Chip key={c.key} on={form.catalogKey === c.key} onClick={() => setForm((f) => ({ ...fromCatalog(c, f.qty), name: !f.name || f.name === CATALOG.find((x) => x.key === f.catalogKey)?.name ? c.name : f.name }))}>
                         <ShapeArt shape={c.shape} color={c.color} size={18} /> {c.name}
                       </Chip>
                     ))}
-                  </div>
+                  </HScroll>
                 </div>
               )}
               <div className="grid2">

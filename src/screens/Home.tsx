@@ -1,6 +1,6 @@
 import { Bell, ChevronRight, Plus } from 'lucide-react';
 import { useStore, derivedStatus, dday, fmtDot, suitcaseOf, snapshotsOf } from '../store';
-import { useNav, Tag } from '../ui';
+import { useNav, Tag, HScroll } from '../ui';
 import { IMG, closedCase, themeIcon } from '../assets';
 import { THEMES } from '../data';
 import { loadSample } from '../sample';
@@ -64,7 +64,7 @@ export function Home() {
       <div className="sec-t" style={{ marginTop: 36 }}>
         <h2 className="ell">{name ? `${name}님의 캐리어` : '나의 캐리어'}</h2>
       </div>
-      <div className="hscroll trips" aria-label="등록한 여행">
+      <HScroll className="hscroll trips" label="등록한 여행" arrowTop={92}>
         {active.map((t) => (
           <TripCard key={t.id} t={t} onClick={() => nav.push({ name: 'pack', tripId: t.id })} />
         ))}
@@ -77,7 +77,7 @@ export function Home() {
             <p className="t-cap c-g4">{active.length ? '여행을 하나 더 등록해요' : '첫 여행을 등록하고 짐을 싸 보세요'}</p>
           </div>
         </button>
-      </div>
+      </HScroll>
       {active.length === 0 && !db.trips.some((t) => t.sample) && (
         <div className="pad" style={{ marginTop: 10 }}>
           <button className="btn xs outline" onClick={() => { update(loadSample); nav.toast('예시 여행 2개를 불러왔어요. 설정에서 지울 수 있어요'); }}>
@@ -89,14 +89,14 @@ export function Home() {
       <div className="sec-t">
         <h2>테마별 여행 준비물</h2>
       </div>
-      <div className="hscroll" style={{ gap: 13, paddingBottom: 6 }}>
+      <HScroll style={{ gap: 13, paddingBottom: 6 }} label="테마별 여행 준비물" arrowTop={37}>
         {THEMES.filter((t) => t.key !== 'etc').map((t) => (
           <button key={t.key} className="theme" onClick={() => nav.push({ name: 'recommend', theme: t.key, tripId: active[0]?.id })}>
             <span className="c"><img src={themeIcon(t.key)} alt="" /></span>
             {t.label}
           </button>
         ))}
-      </div>
+      </HScroll>
 
       <div className="sec-t">
         <h2>둘러보세요</h2>

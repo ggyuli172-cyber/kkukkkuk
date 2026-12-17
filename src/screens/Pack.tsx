@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, Plus, Sparkles, Trash2, Copy, RotateCw, ArrowLeftRight, Minus, Check, X, Save, CloudOff, FolderOpen, PenLine, Settings2, PackageOpen } from 'lucide-react';
 import { useStore, tripById, suitcaseOf, snapshotOf, snapshotsOf, saveSnapshot, addDays, parseISO, tripDays, uid, WD, addItemToTrip, todayStr, diffDays } from '../store';
-import { useNav, useActive, Nav, Btn, Chip, ChipRow, CheckRow, Sheet, Dialog, Bar, kg } from '../ui';
+import { useNav, useActive, Nav, Btn, Chip, ChipRow, CheckRow, Sheet, Dialog, Bar, kg, HScroll } from '../ui';
 import { Piece, paneGeom, useWidth, IMG_RATIO } from './CaseView';
 import { autoPack, footprint, panesOf, usage } from '../packing';
 import { ItemArt } from '../illus';
@@ -51,6 +51,16 @@ function PackInner({ tripId, day: initialDay }: { tripId: string; day?: number }
   const [anim, setAnim] = useState(0);
   const [wrapRef, width] = useWidth<HTMLDivElement>();
   const paneRefs = useRef<(HTMLDivElement | null)[]>([]);
+  // 선택한 날짜 탭이 화면 밖이면 가로로만 스크롤해서 보이게
+  const dtabsRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const box = dtabsRef.current;
+    const el = box?.querySelector('.dtab.on') as HTMLElement | null;
+    if (!box || !el) return;
+    const l = el.offsetLeft - 20, r = el.offsetLeft + el.offsetWidth + 20 - box.clientWidth;
+    if (box.scrollLeft > l) box.scrollTo({ left: l, behavior: 'smooth' });
+    else if (box.scrollLeft < r) box.scrollTo({ left: r, behavior: 'smooth' });
+  }, [day]);
 
   useEffect(() => {
     setDraft(snap ? snap.placements : null);
@@ -244,7 +254,7 @@ function PackInner({ tripId, day: initialDay }: { tripId: string; day?: number }
     <>
       <Nav title={`${trip.name} · DAY ${day + 1}`} onLeft={() => (dirty ? setAsk('leave') : nav.back())} right={<button className="txtbtn" disabled={!sc || emptyDay} onClick={finishDay}>완료</button>} />
       <div className="scroll" style={{ paddingBottom: 40 }}>
-        <div className="hscroll dtabs" role="tablist" aria-label="여행 날짜">
+        <HScroll className="hscroll dtabs" role="tablist" label="여행 날짜" innerRef={dtabsRef}>
           {Array.from({ length: nDays }, (_, i) => {
             const dd = parseISO(addDays(trip.startDate, i));
             const saved = !!snapshotOf(db, tripId, i);
@@ -256,7 +266,7 @@ function PackInner({ tripId, day: initialDay }: { tripId: string; day?: number }
               </button>
             );
           })}
-        </div>
+        </HScroll>
         <div className="pad row between" style={{ marginTop: 14 }}>
           <span className="row" style={{ gap: 8, minWidth: 0 }}>
             <b className="t-h3b ell" style={{ letterSpacing: '0.02em' }}>{city?.en ?? trip.destination}</b>

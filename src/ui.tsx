@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, X, Check, Info, AlertTriangle, CheckCircle2, Search, PenLine } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, X, Check, Info, AlertTriangle, CheckCircle2, Search, PenLine } from 'lucide-react';
 import type { Theme } from './types';
 
 // ---------------- 라우팅 ----------------
@@ -74,17 +74,123 @@ export function Tag({ tone = 'lime', children, icon }: { tone?: 'lime' | 'g' | '
   );
 }
 
+/**
+ * 가로 슬라이드 영역 — 화면 폭보다 내용이 많을 때 옆으로 넘겨 보기
+ * - 터치: 손가락으로 밀기(세로 스크롤과 독립, 스냅)
+ * - 마우스: 끌어서 넘기기 · 좌우 화살표 버튼 · Shift+휠/트랙패드 가로 스크롤
+ * - 끌어서 넘긴 직후에는 항목 클릭이 실행되지 않음
+ * - 넘칠 때만 가장자리를 흐리게 해서 더 있다는 걸 보여줌
+ */
+export function HScroll({ children, className = 'hscroll', style, wrapStyle, innerRef, arrowTop, label, role }: { children: React.ReactNode; className?: string; style?: React.CSSProperties; wrapStyle?: React.CSSProperties; innerRef?: React.MutableRefObject<HTMLDivElement | null>; arrowTop?: number; label?: string; role?: string }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [edge, setEdge] = useState({ l: false, r: false });
+  const drag = useRef<{ x: number; sl: number; moved: boolean; id: number } | null>(null);
+  const suppress = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      const l = el.scrollLeft > 2;
+      const r = max > 2 && el.scrollLeft < max - 2;
+      setEdge((p) => (p.l === l && p.r === r ? p : { l, r }));
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    Array.from(el.children).forEach((c) => ro.observe(c));
+    const mo = new MutationObserver(() => { Array.from(el.children).forEach((c) => ro.observe(c)); update(); });
+    mo.observe(el, { childList: true });
+    return () => { el.removeEventListener('scroll', update); ro.disconnect(); mo.disconnect(); };
+  }, []);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    const el = ref.current!;
+    if (el.scrollWidth <= el.clientWidth) return;
+    drag.current = { x: e.clientX, sl: el.scrollLeft, moved: false, id: e.pointerId };
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    const el = ref.current!;
+    if (!d.moved && Math.abs(dx) > 5) {
+      d.moved = true;
+      el.setPointerCapture(e.pointerId);
+      el.classList.add('dragging');
+    }
+    if (d.moved) el.scrollLeft = d.sl - dx;
+  };
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    const el = ref.current!;
+    el.classList.remove('dragging');
+    if (d.moved) {
+      suppress.current = true;
+      setTimeout(() => (suppress.current = false), 0);
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+    }
+  };
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (suppress.current) { e.preventDefault(); e.stopPropagation(); suppress.current = false; }
+  };
+  const page = (dir: 1 | -1) => {
+    const el = ref.current!;
+    el.scrollBy({ left: dir * Math.max(120, el.clientWidth * 0.7), behavior: 'smooth' });
+  };
+
+  return (
+    <div className={`hsw ${edge.l ? 'fl' : ''} ${edge.r ? 'fr' : ''}`} style={wrapStyle}>
+      <div
+        className={className}
+        style={style}
+        role={role}
+        aria-label={label}
+        ref={(n) => { ref.current = n; if (innerRef) innerRef.current = n; }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onClickCapture={onClickCapture}
+        onDragStart={(e) => drag.current && e.preventDefault()}
+      >
+        {children}
+      </div>
+      {edge.l && (
+        <button type="button" className="hs-arrow l" style={arrowTop != null ? { top: arrowTop } : undefined} aria-label="왼쪽으로 넘기기" tabIndex={-1} onClick={() => page(-1)}>
+          <ChevronLeft size={18} strokeWidth={2} />
+        </button>
+      )}
+      {edge.r && (
+        <button type="button" className="hs-arrow r" style={arrowTop != null ? { top: arrowTop } : undefined} aria-label="오른쪽으로 넘기기" tabIndex={-1} onClick={() => page(1)}>
+          <ChevronRight size={18} strokeWidth={2} />
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** 가로 칩 스크롤 — 선택된 칩이 화면 밖이면 보이도록 스크롤 */
 export function ChipRow({ children, activeKey }: { children: React.ReactNode; activeKey?: string | number }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    const el = ref.current?.querySelector('.chip.on') as HTMLElement | null;
-    el?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    const box = ref.current;
+    const el = box?.querySelector('.chip.on') as HTMLElement | null;
+    if (!box || !el) return;
+    // scrollIntoView는 세로 스크롤까지 움직일 수 있어 가로만 직접 계산
+    const l = el.offsetLeft - 20, r = el.offsetLeft + el.offsetWidth + 20 - box.clientWidth;
+    if (box.scrollLeft > l) box.scrollTo({ left: l, behavior: 'smooth' });
+    else if (box.scrollLeft < r) box.scrollTo({ left: r, behavior: 'smooth' });
   }, [activeKey]);
   return (
-    <div className="hscroll" ref={ref} role="tablist">
+    <HScroll innerRef={ref} role="tablist">
       {children}
-    </div>
+    </HScroll>
   );
 }
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Minus, RefreshCcw, ArrowLeftRight, CheckCircle2 } from 'lucide-react';
 import { useStore, tripById, suitcaseOf, snapshotsOf, tripDays, addDays, fmtShort, derivedStatus } from '../store';
-import { useNav, Nav, Btn, Tag, kg } from '../ui';
+import { useNav, Nav, Btn, Tag, kg, HScroll } from '../ui';
 import { CaseMini } from './CaseView';
 import { aggregate, diffSnapshots } from '../packing';
 import { ItemArt } from '../illus';
@@ -76,7 +76,7 @@ export function Compare({ tripId, day }: { tripId: string; day?: number }) {
           <>
             <div className="sec-t" style={{ marginTop: 22 }}><h2>날짜별 짐 무게</h2></div>
             <div className="pad">
-              <div className="wchart" role="list" aria-label="날짜별 예상 무게">
+              <HScroll className="wchart" role="list" label="날짜별 예상 무게">
                 {Array.from({ length: n }, (_, i) => {
                   const s = snaps.find((x) => x.dayIndex === i);
                   const w = s ? s.totalWeightG / 1000 : 0;
@@ -88,7 +88,7 @@ export function Compare({ tripId, day }: { tripId: string; day?: number }) {
                     </button>
                   );
                 })}
-              </div>
+              </HScroll>
               <p className="hint" style={{ marginTop: 10 }}>물건별 평균 무게로 계산한 값이라 실제와 다를 수 있어요.</p>
             </div>
 
